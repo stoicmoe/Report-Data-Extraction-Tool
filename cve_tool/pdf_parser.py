@@ -339,15 +339,17 @@ def _table_lines(page, page_text: str) -> list[str]:
 
     for table in tables:
         for row in table or []:
-            cells = [_normalise_space(_cell_text(cell)) for cell in row or [] if _cell_text(cell)]
+            # Keep line breaks inside a cell so multi-line lists stay separate entries.
+            cells = [_cell_text(cell) for cell in row or [] if _cell_text(cell)]
             if not cells:
                 continue
             if len(cells) == 1:
                 lines.extend(cells[0].splitlines())
             else:
                 label, *values = cells
-                lines.append(label)
-                lines.extend(value for value in values if value)
+                lines.append(_normalise_space(label))
+                for value in values:
+                    lines.extend(part for part in value.splitlines() if part.strip())
 
     if lines:
         return lines
